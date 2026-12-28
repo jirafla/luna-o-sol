@@ -139,7 +139,7 @@ dialog{border:1.5px solid #8d6bb5;border-radius:26px;background:#24113f;color:va
 <p id="mon" style="text-align:center;font-weight:700;font-size:16px;margin-top:6px"></p>
 <div class="two" id="amts" role="group" aria-label="Valor del regalo"></div>
 <label id="ol" hidden><span id="ot"></span><input id="other" inputmode="numeric"></label>
-<div class="pay" id="pec" hidden><p id="et"></p></div>
+<div class="pay" id="pec" hidden><div class="key"><span><span id="eb"></span><b id="ec"></b><span id="et"></span></span><button id="copy2">Copiar</button></div><p style="font-size:16px">Diana es nuestra amiga y nos ayuda a recibir los regalos en Ecuador. Al enviarlo, mándanos el comprobante por WhatsApp.</p></div>
 <div class="pay" id="pco"><p id="cq" style="font-weight:700">¿Cómo lo quieres enviar?</p>
 <div class="two" role="group" aria-labelledby="cq"><button data-m="t" aria-pressed="true">Transferencia nacional</button><button data-m="c" aria-pressed="false">Tarjeta de crédito</button></div>
 <div class="key" id="breb"><span>Nequi o cualquier banco, con llave Bre-B<b id="llave"></b></span><button id="copy">Copiar</button></div>
@@ -202,7 +202,7 @@ const CFG={
   minRetry:2,maxRetry:4,   // cuántas veces sale "casi" antes de revelar
   llave:'@andres4503',     // llave Bre-B de Nequi Negocios, para transferencia
   mp:'https://link.mercadopago.com.co/jirafla', // enlace de Mercado Pago, para tarjeta de crédito
-  ecuador:'Escríbenos por WhatsApp y te pasamos los datos para enviarlo desde Ecuador.',
+  ecuador:{banco:'Banco Pichincha, cuenta de ahorros',cuenta:'2200639269',titular:'A nombre de Diana Salgado'},
   inocente:'2026-12-28',   // ese día, el último "casi" es una broma de gemelos; vacío = sin broma
   registro:'https://script.google.com/macros/s/AKfycbxSJ48lL1JE37IJ-j4pW1G5sxZP_WF3K7ki7PCbHbV6FijW197UYHSMwiF57kL28t61/exec' // enlace /exec de Google Apps Script; vacío = no se guarda nada
 };
@@ -213,8 +213,8 @@ const rnd=n=>Math.floor(Math.random()*n),cop=n=>'$'+n.toLocaleString('es-CO'),ca
 const PAIS={co:{am:[5000,10000,20000,50000,100000,0],def:10000,min:5000,t:'Valores en pesos colombianos',f:cop,ej:'15000'},ec:{am:[2,5,10,20,50,0],def:5,min:1,t:'Valores en dólares',f:n=>'US$'+n,ej:'15'}};
 const valor=()=>S.amt||+S.other.replace(/[.,]\d{1,2}$/,'').replace(/\D/g,'');
 const INI={step:1,vote:'',pais:'co',medio:'t',amt:10000,other:'',name:'',n:0,total:3,res:'a',board:[],gift:false,done:false,id:'',broma:0,baby:'',men:'',est:'',fin:false};let S={...INI},tw=0;
-$('llave').textContent=CFG.llave;$('mp').href=CFG.mp;
-const pago=()=>{const p=PAIS[S.pais],ec=S.pais==='ec',n=valor();$('mon').textContent=p.t;$('pec').hidden=!ec;$('pco').hidden=ec;$('et').textContent=CFG.ecuador;$('b2').textContent=ec?'Listo, ¡a raspar!':'Ya lo envié, ¡a raspar!';$('ot').textContent='Otro valor, desde '+p.f(p.min);$('other').placeholder=p.ej;
+$('llave').textContent=CFG.llave;$('eb').textContent=CFG.ecuador.banco;$('ec').textContent=CFG.ecuador.cuenta;$('et').textContent=CFG.ecuador.titular;$('mp').href=CFG.mp;
+const pago=()=>{const p=PAIS[S.pais],ec=S.pais==='ec',n=valor();$('mon').textContent=p.t;$('pec').hidden=!ec;$('pco').hidden=ec;$('ot').textContent='Otro valor, desde '+p.f(p.min);$('other').placeholder=p.ej;
   all('[data-p]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.p===S.pais));$('amts').innerHTML=p.am.map(a=>`<button class="amt" data-a="${a}" aria-pressed="${a===S.amt}">${a?p.f(a):'Otro valor'}</button>`).join('');
   const c=S.medio==='c';$('breb').hidden=c;$('tc').hidden=!c;
   all('[data-m]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===S.medio));
@@ -314,13 +314,13 @@ const anotar=fin=>{if(!CFG.registro||!S.id)return;
 const play=gift=>{S.gift=gift;S.id=S.id||Array.from(crypto.getRandomValues(new Uint8Array(12)),x=>x.toString(16).padStart(2,'0')).join('');newGame();S.step=CFG.prueba||CFG.resultado?3:8;render();anotar(false)};
 $('b2').onclick=()=>{if(valor()<PAIS[S.pais].min){$('other').setCustomValidity('El regalo es desde '+PAIS[S.pais].f(PAIS[S.pais].min));$('other').reportValidity();return}play(true)};
 $('b3').onclick=()=>play(false);
-$('copy').onclick=async()=>{try{await navigator.clipboard.writeText(CFG.llave);$('copy').textContent='Copiada'}catch{$('copy').textContent='Cópiala a mano'}};
+for(const [b,t] of [['copy',CFG.llave],['copy2',CFG.ecuador.cuenta]])$(b).onclick=async()=>{try{await navigator.clipboard.writeText(t);$(b).textContent='Copiada'}catch{$(b).textContent='Cópiala a mano'}};
 $('again').onclick=()=>{S.n++;deal();drawCard()};
 $('all').onclick=()=>{if(!S.done){[0,1,2].forEach(wipe);finish()}};
 $('b5').onclick=()=>{S.n++;deal();S.step=3;render()};
 all('[data-b]').forEach(b=>b.onclick=()=>{S.baby=b.dataset.b;invita();anotar(true)});
 $('re').onclick=()=>{S.fin=false;newGame();S.step=3;render()};
-$('rs').onclick=()=>{clearTimeout(tw);down=null;S={...INI};$('name').value=$('other').value=$('men').value='';$('err').hidden=true;$('copy').textContent='Copiar';render()};
+$('rs').onclick=()=>{clearTimeout(tw);down=null;S={...INI};$('name').value=$('other').value=$('men').value='';$('err').hidden=true;$('copy').textContent=$('copy2').textContent='Copiar';render()};
 let lw=innerWidth;addEventListener('resize',()=>{if(S.step===3&&innerWidth!==lw)foil();if(S.step===7&&innerWidth!==lw)pinta();lw=innerWidth});
 const start=d=>{if(d&&d.step)S={...INI,...d};if(S.board.some(k=>!NOM[k]))newGame();$('name').value=S.name;$('other').value=S.other;$('men').value=S.men;render();lee();document.fonts?.ready.then(()=>{if(S.step===3&&!down&&!open.some(Boolean))foil()})};
 const h=window.claude?.hot;h?.snapshot?.(()=>S);h?.ready?h.ready(start):start(h?.data);
