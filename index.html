@@ -122,7 +122,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor
 <section id="s4" hidden><div id="cf" aria-hidden="true"></div>
 <div class="sky"><h2 id="res"></h2><p id="sub" style="font-weight:600;margin-top:6px"></p><div id="big"></div></div>
 <div class="land"><div class="in" style="text-align:center"><p style="font:400 22px/1.2 var(--h)">Te esperamos,<b id="bb" style="font-weight:400"></b></p><p id="hit" style="margin-bottom:4px"></p>
-<a class="btn go" id="wa" target="_blank" rel="noopener">Felicitar a Andrés y Elizabeth</a><p style="font-size:16px">Guarda el secreto: deja que los demás también lo raspen.</p><button class="link" id="re">Jugar otra vez</button></div></div></section>
+<p style="font:400 20px/1.3 var(--h);margin:6px 0">Escríbenos para felicitarnos,<br>nos encantará leerte.</p><p style="font-size:16px">Guarda el secreto: deja que los demás también lo raspen.</p><button class="link" id="re">Jugar otra vez</button></div></div></section>
 </main>
 
 <style>#pie{background:var(--cream);text-align:center;padding:0 20px 24px;font-size:14px}#pie .link{font-size:14px;display:inline-block}</style>
@@ -136,7 +136,6 @@ const CFG={
   minRetry:2,maxRetry:4,   // cuántas veces sale "casi" antes de revelar
   llave:'@andres4503',     // llave Bre-B de Nequi Negocios, para transferencia
   mp:'https://link.mercadopago.com.co/jirafla', // enlace de Mercado Pago, para tarjeta de crédito
-  whatsapp:'',             // 57 + celular; vacío = la persona elige el chat
   registro:'https://script.google.com/macros/s/AKfycbxSJ48lL1JE37IJ-j4pW1G5sxZP_WF3K7ki7PCbHbV6FijW197UYHSMwiF57kL28t61/exec' // enlace /exec de Google Apps Script; vacío = no se guarda nada
 };
 // =========================
@@ -191,8 +190,6 @@ const drawEnd=()=>{const f=S.res==='a',b=CFG.bebe[S.res],who=S.name?S.name+', ':
   $('s4').className=S.res;$('res').textContent=f?'¡Es niña!':'¡Es niño!';$('sub').textContent=f?'Salió la luna':'Salió el sol';$('bb').textContent=b;
   $('big').innerHTML=f?fig('a'):`<svg viewBox="0 0 100 100" aria-hidden="true"><g class="spin"><use href="#sol-rayos"/></g><use href="#sol-cara"/></svg>`;
   $('hit').textContent=cap(who+(S.vote?(S.vote===S.res?'le atinaste.':'esta vez no le atinaste, pero ya lo sabes.'):'ya lo sabes.'));$('hit').hidden=!S.vote&&!S.name;
-  const m=`¡Felicitaciones, Andrés y Elizabeth! Ya sé que viene ${b}.`+(S.gift?' Les dejé un regalito para los pañales.':'')+(S.name?` Con cariño, ${S.name}.`:'');
-  $('wa').href=`https://wa.me/${CFG.whatsapp}?text=${encodeURIComponent(m)}`;
   $('cf').innerHTML=matchMedia('(prefers-reduced-motion:reduce)').matches?'':Array.from({length:34},()=>{const z=10+rnd(16);return`<i style="left:${rnd(100)}%;width:${z}px;height:${z}px;background:${['#fff5ec','#ffd98a',f?'#ffc4dc':'#fff0c9'][rnd(3)]};animation-duration:${5+Math.random()*5}s;animation-delay:${-Math.random()*10}s"></i>`}).join('')};
 const render=()=>{for(let i=1;i<5;i++)$('s'+i).hidden=S.step!==i;
   all('[data-v]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===S.vote));
