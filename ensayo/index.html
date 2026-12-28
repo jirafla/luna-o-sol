@@ -191,7 +191,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor
 </main>
 
 <style>#pie{background:var(--cream);text-align:center;padding:0 20px 24px;font-size:14px}#pie .link{font-size:14px;display:inline-block}</style>
-<footer id="pie"><button class="link" id="rs" hidden>Volver al inicio y borrar todo</button><div id="demo">Versión de prueba: el resultado sale al azar.<br><button class="link" data-ver="a">Ver el final de luna</button><button class="link" data-ver="o">Ver el final de sol</button></div></footer>
+<footer id="pie"><button class="link" id="rs" hidden>Volver al inicio y borrar todo</button><div id="demo">Versión de prueba: el resultado sale al azar.<br><button class="link" data-ver="a">Ver el final de luna</button><button class="link" data-ver="o">Ver el final de sol</button><br><button class="link" id="v50">Ver el cielo con 50 estrellas</button></div></footer>
 
 <script>{
 // ===== CONFIGURACIÓN =====
@@ -278,7 +278,8 @@ all('[data-ver]').forEach(b=>b.onclick=()=>{clearTimeout(tw);S.res=b.dataset.ver
 all('[data-m]').forEach(b=>b.onclick=()=>{S.medio=b.dataset.m;pago()});
 $('name').oninput=e=>{S.name=e.target.value.trim();e.target.setCustomValidity('')};$('aviso').hidden=!CFG.registro;$('other').oninput=e=>{S.other=e.target.value;pago();e.target.setCustomValidity('')};
 // ===== Cielo de mensajes =====
-const EJ=[['Padrinos','Aquí estaremos en cada primer paso.'],['Sofi, 6 años','Te presto mis juguetes, pero me los devuelves.'],['El vecino Óscar','Prometo bajarle a la música a la hora de la siesta.'],['Profe Lina','Que tengas la curiosidad de tu papá y la calma de tu mamá.'],['Juan y Caro','Llegas a una familia que ya te quiere un montón.'],['Tía Marta','Que nunca te falten abrazos, cuentos y arequipe.'],['Los primos','Apúrate, que ya hay equipo de fútbol y nos falta uno.'],['Abuela Rosa','Ya te estoy tejiendo la primera cobija.']].map(([n,t],i)=>({id:'ej'+i,n,t,g:'ncencnnc'[i]}));
+const EJ=(()=>{const T=['Ya te estoy tejiendo la primera cobija.','Que nunca te falten abrazos, cuentos y arequipe.','Apúrate, que nos falta uno para el equipo de fútbol.','Llegas a una familia que ya te quiere un montón.','Que tengas la curiosidad de tu papá y la calma de tu mamá.','Prometo bajarle a la música a la hora de la siesta.','Aquí estaremos en cada primer paso.','Te presto mis juguetes, pero me los devuelves.','Que nazcas con mucha salud y muchas ganas de reír.','Ya quiero enseñarte a montar en bicicleta.','El mundo es más bonito desde que sabemos de ti.','Te esperamos con el corazón lleno.'];
+  return'Abuela Rosa|Los primos|Tía Marta|Juan y Caro|Profe Lina|El vecino Óscar|Padrinos|Sofi, 6 años|Abuelo Hernán|Camila|Tío Beto|Familia Restrepo Gil|Lau|Mateo|Doña Gloria|Paula y Nico|Santi|Tía Consuelo|Valentina|Los de la oficina|Jorge|María José|El Mono|Catalina Bermúdez|Tatiana|Don Álvaro|Isa|Primo Felipe|Las tías de Cali|Sebastián|Luz Dary|Andrea|Pipe|Familia Quintero|Nata|Abuela Elvira|Dani|Compañeros del cole|Mónica|Tío Rodrigo|Juli|Esteban|La comadre|Manu|Alejandra Rincón|Gabo|Tía Pilar|Simón|Vero y Leo|Bisabuela Inés'.split('|').map((n,i)=>({id:'ej'+i,n,t:T[i%12],g:'ncnceccnnce'[i%11]}))})();let demo=false;
 let M=[],ej=false,falla=false,listo=false,ver=0;const nid=()=>Array.from(crypto.getRandomValues(new Uint8Array(12)),x=>x.toString(16).padStart(2,'0')).join('');
 const az=(t,m)=>{let h=7;for(const c of t)h=(h*31+c.charCodeAt(0))%99991;return h%m},COL={n:'r',c:'a'},DV={n:'Dice que es niña',c:'Dice que es niño'},GV={a:'n',o:'c'}, // en la hoja: Nube = niña, Cometa = niño, Estrella = no votó
   luz=m=>`<svg viewBox="0 0 100 100" aria-hidden="true"><use href="#luz${COL[m.g]||'b'}"/></svg>`;
@@ -294,9 +295,9 @@ const riega=(L,W)=>{const P=[],AN=94,AL=90;let H=0;
 const pinta=()=>{const L=todos(),W=Math.min(innerWidth,900),[P,H]=riega(L,W),K=L.length,mp=$('mapa');mp.style.minHeight=H+'px';mp.innerHTML='';
   L.forEach((m,i)=>{const mia=m.id===S.est,b=document.createElement('button'),q=az(m.id+'z',100),z=mia?78:q<55?34+q%14:q<88?50+q%12:66+q%10,s=document.createElement('span');b.className='lu'+(mia&&S.nueva?' n':'');b.style.cssText=`left:${(P[i][0]/W*100).toFixed(2)}%;top:${(P[i][1]-z/2).toFixed(0)}px;--z:${z}px;--t:${2.2+az(m.id+'t',34)/10}s;--d:-${az(m.id+'d',50)/10}s`;b.innerHTML=luz(m);s.textContent=m.n;b.append(s);b.onclick=()=>abre(i);mp.append(b);
     if(mia&&S.nueva)requestAnimationFrame(()=>b.scrollIntoView({block:'center'}))});
-  S.nueva=false;$('cu').textContent=ej?'Mensajes de ejemplo':!listo&&!falla?'Buscando estrellas…':falla&&!M.length?'No pudimos cargar los demás mensajes.':K?K+(K===1?' estrella encendida':' estrellas encendidas'):'Todavía no hay estrellas.';$('seg').textContent=S.fin?(S.fin===8?'Volver':'Volver al resultado'):'Continuar'};
+  S.nueva=false;$('cu').textContent=ej||demo?K+' estrellas de ejemplo':!listo&&!falla?'Buscando estrellas…':falla&&!M.length?'No pudimos cargar los demás mensajes.':K?K+(K===1?' estrella encendida':' estrellas encendidas'):'Todavía no hay estrellas.';$('seg').textContent=S.fin?(S.fin===8?'Volver':'Volver al resultado'):'Continuar'};
 const abre=i=>{const L=todos();ver=(i+L.length)%L.length;const m=L[ver];$('dl').innerHTML=luz(m);$('dt').textContent=m.t;$('dn').textContent=m.n;$('dv').textContent=DV[m.g]||'';$('da').parentNode.hidden=L.length<2;if(!$('dg').open)$('dg').showModal()};
-const lee=async()=>{try{const x=await(await fetch(CFG.registro+'?ver=mural')).json();if(!Array.isArray(x))throw 0;const k=JSON.stringify(x);listo=true;falla=ej=false;if(k!==lee.k){lee.k=k;M=x;if(S.step===7&&!$('dg').open)pinta()}}
+const lee=async()=>{if(demo)return;try{const x=await(await fetch(CFG.registro+'?ver=mural')).json();if(!Array.isArray(x))throw 0;const k=JSON.stringify(x);listo=true;falla=ej=false;if(k!==lee.k){lee.k=k;M=x;if(S.step===7&&!$('dg').open)pinta()}}
   catch{if(listo)return;falla=true;if(CFG.prueba){ej=true;M=EJ}if(S.step===7)pinta()}};
 $('da').onclick=()=>abre(ver-1);$('ds').onclick=()=>abre(ver+1);$('dc').onclick=()=>$('dg').close();$('dg').onclick=e=>{if(e.target===$('dg'))$('dg').close()};
 $('men').oninput=e=>{S.men=e.target.value;$('err').hidden=true};$('sin').onclick=()=>{S.step=2;render()};
@@ -306,7 +307,8 @@ $('enc').onclick=async()=>{const t=S.men.trim(),e=$('err'),b=$('enc');e.hidden=!
   b.disabled=false;b.textContent='Encender mi estrella';if(S.step!==6)return;
   if(!ok&&!CFG.prueba){e.textContent='No se pudo guardar. Revisa tu conexión e inténtalo otra vez.';e.hidden=false;return}
   S.men=t;S.est=id;S.nueva=true;S.step=7;render()};
-$('seg').onclick=()=>{S.step=S.fin===8?8:S.fin?4:2;render()};$('v8').onclick=()=>{S.fin=8;S.step=7;render()};$('vc').onclick=()=>{S.fin=true;S.step=7;render()};
+$('v50').onclick=()=>{demo=true;M=EJ;S.fin=false;S.step=7;render()};
+$('seg').onclick=()=>{if(demo){demo=listo=false;M=[];lee.k='';lee();if(!S.name){S.step=1;render();return}}S.step=S.fin===8?8:S.fin?4:2;render()};$('v8').onclick=()=>{S.fin=8;S.step=7;render()};$('vc').onclick=()=>{S.fin=true;S.step=7;render()};
 setInterval(()=>{if(S.step===7&&!document.hidden)lee()},45000);
 $('b1').onclick=()=>{const n=$('name');n.setCustomValidity(CFG.registro&&!S.name?'Escribe tu nombre para que sepamos quién jugó':'');if(!n.reportValidity())return;S.step=S.est?2:6;render()};
 // Anota a la persona en la hoja de Google: una fila por persona.
