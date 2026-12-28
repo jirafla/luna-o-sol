@@ -92,7 +92,7 @@ section{position:relative}.sky{position:relative}
 <div class="land"><div class="in"><div class="two" id="amts" role="group" aria-label="Valor del regalo"></div>
 <label id="ol" hidden>Otro valor, desde $5.000<input id="other" inputmode="numeric" placeholder="15000"></label>
 <div class="pay"><div class="key" id="breb" hidden><span>Nequi o cualquier banco, con llave Bre-B<b id="llave"></b></span><button id="copy">Copiar</button></div>
-<a class="btn v-o" id="mp" target="_blank" rel="noopener">Enviar con Mercado Pago</a><small id="ej" style="text-align:center"></small></div>
+<small id="ej"></small><a id="mp" target="_blank" rel="noopener"></a></div>
 <button class="go" id="b2">Ya lo envié, ¡a raspar!</button><button class="link" id="b3">Jugar sin regalo</button></div></div></section>
 
 <style>
@@ -134,6 +134,7 @@ const CFG={
   minRetry:2,maxRetry:4,   // cuántas veces sale "casi" antes de revelar
   llave:'@andres4503',     // llave Bre-B de Nequi Negocios; vacío = no se muestra
   mp:'https://link.mercadopago.com.co/jirafla', // enlace de Mercado Pago
+  mpDesde:100000,          // desde este valor, Mercado Pago sale como botón; por debajo, solo como opción de tarjeta
   whatsapp:'',             // 57 + celular; vacío = la persona elige el chat
   registro:''              // enlace /exec de Google Apps Script; vacío = no se guarda nada
 };
@@ -145,7 +146,8 @@ const AM=[5000,10000,20000,50000,100000,0];
 const INI={step:1,vote:'',amt:10000,other:'',name:'',n:0,total:3,res:'a',board:[],gift:false,done:false,id:''};let S={...INI},tw=0;
 $('amts').innerHTML=AM.map(a=>`<button class="amt" data-a="${a}">${a?cop(a):'Otro valor'}</button>`).join('');
 $('llave').textContent=CFG.llave;$('mp').href=CFG.mp;$('breb').hidden=!CFG.llave;
-const valor=()=>{const n=S.amt||+S.other.replace(/\D/g,'');$('ej').textContent=(CFG.llave?'En los dos casos escribes el valor':'Allá escribes el valor')+(n>=5000?': '+cop(n):' de tu regalo')+'.'};$('demo').hidden=!!CFG.resultado;
+const valor=()=>{const n=S.amt||+S.other.replace(/\D/g,'');$('ej').textContent='Al enviar, escribe el valor'+(n>=5000?': '+cop(n):' de tu regalo')+'.';
+  const g=n>=CFG.mpDesde;$('mp').className=g?'btn v-o':'btn link';$('mp').textContent=g?'Enviar con Mercado Pago':'¿Prefieres tarjeta de crédito?'};$('demo').hidden=!!CFG.resultado;
 
 const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
 const deal=()=>{S.done=false;
